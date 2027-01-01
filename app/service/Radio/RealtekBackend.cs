@@ -30,8 +30,10 @@ public sealed class Rtl8852Chip : IChipModule
     public string ExeName => "nekodrop-radio-rtl.exe";
     // winawdl_radio exits once awdld drops the pipe, after StopRxLoop() and HAXI DMA quiesce.
     public ChipTraits Traits { get; } = new() { Stop = RadioStop.ExitsOnPipeClose };
-    /// <summary>Only awdld's side of the high-throughput mode reaches this card.</summary>
-    public RadioOptions Supported(AdapterProfile profile) => RadioOptions.HighThroughput;
+    /// <summary>Only awdld's side of the high-throughput mode reaches this card, and not on
+    /// the RTL8812AE: it is Wi-Fi 5, so awdld must not offer phones HE80 for it.</summary>
+    public RadioOptions Supported(AdapterProfile profile) =>
+        profile.DeviceId == "8812" ? RadioOptions.None : RadioOptions.HighThroughput;
 }
 
 /// <summary>RTL8821CE (10EC:C821, Jaguar2 C8821C, 1T1R): the same devourer radio over

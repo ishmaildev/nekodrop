@@ -54,6 +54,7 @@ TX / RX: best concurrent AirDrop race averages, not peaks. Unsupported examples 
 | Realtek RTL8852BE · B85B | 10EC:B85B | On demand | Bronze | Built-in ID. Retest this variant separately.  |
 | Realtek RTL8822CE | 10EC:C822 | On demand | Silver | One two-way setup. More samples needed.  |
 | Realtek RTL8821CE | 10EC:C821 | On demand | Silver | Two-way Mac transfer confirmed on 3.5.0 Stable. [#565](https://github.com/zheznanohana/nekodrop/issues/565) |
+| Realtek RTL8812AE | 10EC:8812 | On demand 🧪 | Bronze | Backend is wired; startup, two-way transfer and hand-back are not yet tested on hardware.  |
 | Realtek RTL8832CU / RTL8852CU · USB | 2357:0150 | On demand · USB | Gold | TP-Link, 200 MB both ways. [#531](https://github.com/zheznanohana/nekodrop/issues/531) |
 | Realtek MSI GUAXE54 · RTL8852CU · USB | 0DB0:991D | On demand · USB | Silver | Experimental, on demand only. Two-way AirDrop on channel 6 with a patched 3.8.2 build. Discovery on 149 varied. A later trial confirmed reception and automatic hand-back. [#840](https://github.com/zheznanohana/nekodrop/issues/840) |
 | Realtek RTL8821CU · USB | 0BDA:C820 · MI_02 | On demand · USB | Silver | MI_02 only. Disable onboard MI_00 Bluetooth and use an external BLE adapter with peripheral support. [#525](https://github.com/zheznanohana/nekodrop/issues/525) [#599](https://github.com/zheznanohana/nekodrop/issues/599) |

@@ -62,7 +62,7 @@ MT7921 `14C3:7961` 的 `SUBSYS_46801A3B&REV_00` 板型在全新安装或首次�
 ### 哪些网卡没有同时模式
 
 - **其他 MT7921 板型、RZ608、MT7927 / RZ738** 仅按需运行。
-- **所有 Realtek PCIe 网卡**（RTL8852CE、RTL8852BE、RTL8822CE、RTL8821CE、RTL8922AE、RTL8922AE-VS）：仅按需运行。
+- **所有 Realtek PCIe 网卡**（RTL8852CE、RTL8852BE、RTL8822CE、RTL8821CE、RTL8812AE、RTL8922AE、RTL8922AE-VS）：仅按需运行。
 - **受支持的 Realtek USB 网卡**（**RTL8832CU** Gold、**RTL8821CU** / **RTL8811CU** Silver）：通过 WinUSB 按需接管，传完交还厂商驱动。
 
 在这些卡上选了同时模式，nekodrop 也会自动按需运行并显示「当前按需运行」，这不是故障。

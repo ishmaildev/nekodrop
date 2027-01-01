@@ -51,6 +51,11 @@ if ($LASTEXITCODE -ne 0) { throw 'RTL8821CE patch failed' }
 & python -I "$PSScriptRoot\patch-radio-8821cu-throughput.py" $winawdl
 if ($LASTEXITCODE -ne 0) { throw 'RTL8821CU throughput patch failed' }
 
+# RTL8812AE (10EC:8812): Jaguar1 over PCIe, with its own descriptor-ring plane.
+# After every patch to the files it also touches, before the Kestrel-only ones below.
+& python -I "$PSScriptRoot\patch-radio-8812ae.py" $winawdl
+if ($LASTEXITCODE -ne 0) { throw 'RTL8812AE patch failed' }
+
 # RTL8851BU (0BDA:B851): first USB bring-up. Its own cut-selected firmware is
 # extracted into devourer's ignored HAL tree; MAC/PHY fallback limits are
 # documented in docs/RTL8851BU.md. Keep this last: it extends the patched
@@ -133,10 +138,10 @@ $build = Join-Path $repo 'build\rtlradio'
   -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
 if ($LASTEXITCODE -ne 0) { throw "cmake configure failed ($LASTEXITCODE)" }
 
-& $tools.CMake --build $build --target winawdl_radio block_ack_test reorder_buffer_test outgoing_session_test dma_address_test
+& $tools.CMake --build $build --target winawdl_radio block_ack_test reorder_buffer_test outgoing_session_test dma_address_test pcie_8812a_test
 if ($LASTEXITCODE -ne 0) { throw "build failed ($LASTEXITCODE)" }
 
-foreach ($test in 'block_ack_test.exe', 'reorder_buffer_test.exe', 'outgoing_session_test.exe', 'dma_address_test.exe') {
+foreach ($test in 'block_ack_test.exe', 'reorder_buffer_test.exe', 'outgoing_session_test.exe', 'dma_address_test.exe', 'pcie_8812a_test.exe') {
   & (Join-Path $build $test)
   if ($LASTEXITCODE -ne 0) { throw "$test failed ($LASTEXITCODE)" }
 }

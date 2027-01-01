@@ -62,7 +62,7 @@ MT7921 `14C3:7961` with `SUBSYS_46801A3B&REV_00` initially stays in On demand af
 ### Cards without Concurrent mode
 
 - **Other MT7921 boards, RZ608 and MT7927 / RZ738** support On demand only.
-- **All Realtek PCIe cards** (RTL8852CE, RTL8852BE, RTL8822CE, RTL8821CE, RTL8922AE, RTL8922AE-VS): On demand only.
+- **All Realtek PCIe cards** (RTL8852CE, RTL8852BE, RTL8822CE, RTL8821CE, RTL8812AE, RTL8922AE, RTL8922AE-VS): On demand only.
 - **Supported Realtek USB adapters** (**RTL8832CU** Gold, **RTL8821CU** / **RTL8811CU** Silver): On demand only via WinUSB, handed back to the vendor driver after each transfer.
 
 If you choose Concurrent on any of these cards, nekodrop still runs on demand and shows "Running on demand". That's not a fault.

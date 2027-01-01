@@ -132,6 +132,8 @@ public static class CardCatalog
     /* winawdl_radio (RTL8852 PCIe / RTL8832CU USB) does not reset outgoing BA /
      * reorder state on a second RADIO_LINK_SET_ADDRESS, so keep hot rotation off (-R). */
     static readonly AdapterCapabilities Rtl8852Caps = new(false, false, false, 0x10000, SupportsHotMacRotation: false);
+    /* RTL8812AE (PCIe, Jaguar1): 16 KiB BAR2, on demand only. */
+    static readonly AdapterCapabilities Rtl8812Caps = Rtl8852Caps with { MinBarBytes = 0x4000 };
     /* RTL8821CE (PCIe, Jaguar2 C8821C): 64 KiB BAR2 on the 88xx ring plane; no station,
      * no fast send and no HE80 (1T1R 802.11ac). */
     static readonly AdapterCapabilities Rtl8821Caps = new(false, false, false, 0x10000, SupportsHotMacRotation: false);
@@ -219,6 +221,12 @@ public static class CardCatalog
         new AdapterProfile("10EC", "C821", "Realtek", "RTL8821CE (experimental)", ChipKind.Rtl8821,
             Rtl8821Caps,
             ProxyInf, ProxyService, ProxyProvider, ["Realtek", "Microsoft"], Active: true),
+        // RTL8812AE (10EC:8812): Jaguar1 2T2R 802.11ac on its own descriptor-ring plane
+        // (scripts/patch-radio-8812ae.py). Started like the 8852. Mostly sold as TP-Link,
+        // whose driver names TP-Link.
+        new AdapterProfile("10EC", "8812", "Realtek", "RTL8812AE (experimental)", ChipKind.Rtl8852,
+            Rtl8812Caps,
+            ProxyInf, ProxyService, ProxyProvider, ["Realtek", "TP-Link", "Microsoft"], Active: true),
         new AdapterProfile("10EC", "B852", "Realtek", "RTL8852BE", ChipKind.Rtl8852,
             Rtl8852Caps,
             ProxyInf, ProxyService, ProxyProvider, ["Realtek"], Active: true),
@@ -631,9 +639,9 @@ public static class CardCatalog
               RadioBackends.Chip(ChipKind.Mt7925).ChannelFor(149, "JP") == 149 && RadioBackends.Chip(ChipKind.Mt7902).ChannelFor(6, "TW") == 6,
               "chip start channels");
 
-        // Match the Rust catalog self-test. PCI has 22 Intel, 7 Realtek,
+        // Match the Rust catalog self-test. PCI has 22 Intel, 8 Realtek,
         // 12 MediaTek and 1 Qualcomm profile. USB has 6 profiles.
-        const int expectedActive = 48;
+        const int expectedActive = 49;
         Check(ActiveProfiles.Count == expectedActive, $"{ActiveProfiles.Count} active profiles, expected {expectedActive}");
         Check(AllProfiles.Count == ActiveProfiles.Count, $"{AllProfiles.Count} total profiles, expected {ActiveProfiles.Count}");
 
@@ -795,6 +803,15 @@ public static class CardCatalog
             Check(IsVendorProviderMatch(c821, "Microsoft"), "in-box Microsoft provider not matched for 10EC:C821");
             Check(!IsVendorProviderMatch(c821, "Intel"), "Intel provider matched as 10EC:C821's");
             Check(!IsVendorProviderMatch(c821, "winairdrop project"), "proxy provider matched as 10EC:C821's");
+        }
+        // Built-in Realtek RTL8812AE: Jaguar1, on demand only, Wi-Fi 5.
+        var c8812 = MatchActive("PCI\\VEN_10EC&DEV_8812&SUBSYS_820310EC&REV_01\\4&1");
+        Check(c8812 is { Chip: ChipKind.Rtl8852, Capabilities: { SupportsConcurrentWifi: false, MinBarBytes: 0x4000 } },
+              $"10EC:8812 profile {c8812}");
+        if (c8812 is not null)
+        {
+            Check(IsVendorProviderMatch(c8812, "TP-Link Technologies Co., Ltd."), "TP-Link provider not matched for 10EC:8812");
+            Check(c8812.Module().Supported(c8812) == RadioOptions.None, "10EC:8812 offers high throughput");
         }
         foreach (var dev in new[] { "B852", "B85B" })
         {

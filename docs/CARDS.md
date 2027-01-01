@@ -39,6 +39,7 @@ Quick summary of currently active cards:
 | **Realtek RTL8852BE** | `10EC:B852` `B85B` | embedded (`devourer`, On-Demand only) | 🧪 experimental, built in; two-way AirDrop with an iPhone tested on one `10EC:B852` PC: about 32 MB/s from and 36–40 MB/s to the iPhone |
 | **Realtek RTL8822CE** | `10EC:C822` | embedded (`devourer`, On-Demand only) | 🧪 experimental, built in; two-way AirDrop with an iPhone tested on one PC; no frame aggregation yet ([#462](../../../pull/462)) |
 | **Realtek RTL8821CE** | `10EC:C821` | embedded (`devourer`, On-Demand only) | Silver · Two-way Mac transfer confirmed on 3.5.0 Stable. [#565](../../../issues/565) |
+| **Realtek RTL8812AE** | `10EC:8812` | embedded (`devourer`, On-Demand only) | 🧪 experimental, built in; not yet tested on hardware |
 | **Realtek RTL8922AE** | `10EC:8922` | linux-firmware (`rtw89radio`, On-Demand only) | 🧪 experimental, two-way AirDrop tested with an iPhone. See [hardware and benchmarks](RTL8922AE.md). |
 | **Realtek RTL8832CU** (USB) | `2357:0150` (USB ID) | embedded (`devourer`, `nekodrop-radio-rtl.exe --usb 2357:0150`, WinUSB takeover, On-Demand only) | Gold · TP-Link, 200 MB both ways. [#531](../../../issues/531) |
 | Intel SnJ `2726`, QnJ `2720`, Ma `2729` | `8086:` | not shipped upstream | ❌ |
