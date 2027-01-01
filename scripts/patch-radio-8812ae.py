@@ -33,7 +33,6 @@ new_files = pathlib.Path(__file__).resolve().parent / 'patches' / 'rtl8812ae'
 
 RADIO_CMAKE = root / 'radio' / 'CMakeLists.txt'
 CMAKE = dev / 'CMakeLists.txt'
-RADIO = root / 'radio' / 'winawdl_radio.cpp'
 TRANSPORT = dev / 'src' / 'PcieTransport.cpp'
 DRIVER = dev / 'src' / 'WiFiDriver.cpp'
 HAL = dev / 'src' / 'jaguar1' / 'HalModule.cpp'
@@ -393,79 +392,6 @@ bool HalModule::InitLLTTable8812A(uint8_t txpktbuf_bndy) {
     SET_TX_DESC_DATA_SC_8812(usb_frame, devourer::pcie_8812a::data_sc_in_80(
                                             _channel.Channel,
                                             BWSettingOfDesc == 1));
-'''),
-
-    # A phone moves between two channels of the block during a transfer.
-    (BW, 'another slice of the same block', '''  if (_currentChannelBw != ChannelWidth_t::CHANNEL_WIDTH_20) {
-    /* Wider-bandwidth hop.''', '''  /* The same 80 MHz block: only which slice is primary changes. */
-  if (!_device.is_usb() &&
-      _currentChannelBw == ChannelWidth_t::CHANNEL_WIDTH_80 &&
-      rtw_get_center_ch(channel, _currentChannelBw, 0) == _currentChannel) {
-    _cur40MhzPrimeSc = devourer::pcie_8812a::primary_in_40(channel);
-    _cur80MhzPrimeSc = channel < _currentChannel ? HAL_PRIME_CHNL_OFFSET_LOWER
-                                                 : HAL_PRIME_CHNL_OFFSET_UPPER;
-    const uint8_t sc = phy_GetSecondaryChnl_8812();
-    _device.rtw_write8(REG_DATA_SC_8812, sc);
-    _device.phy_set_bb_reg(rRFMOD_Jaguar, 0x3C, sc);
-    _last_subchnl = sc;
-    return true;
-  }
-
-  if (_currentChannelBw != ChannelWidth_t::CHANNEL_WIDTH_20) {
-    /* Wider-bandwidth hop.'''),
-    (RADIO, 'slots include', '''#include "RadiotapBuilder.h"
-''', '''#include "PeerSlots.h"
-#include "PreciseDelay.h"
-#include "RadiotapBuilder.h"
-'''),
-    (RADIO, 'slots of the session', '''  std::atomic<uint64_t> for_us{0};
-''', '''  bool follow_turns = false; /* nekodrop (RTL8812AE) */
-  devourer::pcie_8812a::PeerSlots turns;
-  std::atomic<uint64_t> for_us{0};
-'''),
-    (RADIO, 'slots of the sender', '''  note_station(frame, session);
-  if (frame.size() < kMacHeaderBytes) return;
-''', '''  note_station(frame, session);
-  if (frame.size() < kMacHeaderBytes) return;
-  if (session.follow_turns) { /* nekodrop (RTL8812AE) */
-    if ((frame[0] & kFrameTypeMask) == kFrameTypeData &&
-        session.own.equals(frame.data() + kReceiverOffset))
-      session.turns.sends_to_us(frame.data() + kSenderOffset);
-    session.turns.heard(body, micros(RateLadder::Clock::now()));
-  }
-'''),
-    (RADIO, 'follower start', '''  std::thread receiver([&] {
-''', '''  /* nekodrop (RTL8812AE): answer the phone on the channel it is on. */
-  const auto caps = radio->GetAdapterCaps();
-  session.follow_turns =
-      options->usb_id.empty() && options->width_mhz == 80 &&
-      caps.generation == devourer::ChipGeneration::Jaguar1;
-  uint64_t turns = 0;
-  std::thread follower;
-  if (session.follow_turns)
-    follower = std::thread([&] {
-      uint8_t on = channel;
-      while (!stopping()) {
-        const uint8_t now =
-            session.turns.channel(micros(RateLadder::Clock::now()), channel);
-        if (now != on) {
-          radio->FastRetune(now);
-          on = now;
-          turns++;
-        }
-        devourer::precise_delay_us(1000);
-      }
-    });
-  std::thread receiver([&] {
-'''),
-    (RADIO, 'follower stop', '''  g_devourer_should_stop = true;
-  radio->StopRxLoop();
-''', '''  g_devourer_should_stop = true;
-  if (follower.joinable()) { /* nekodrop (RTL8812AE): before the card stops */
-    follower.join();
-    logger->info("radio: changed channel with the phone {} times", turns);
-  }
-  radio->StopRxLoop();
 '''),
 ]
 
