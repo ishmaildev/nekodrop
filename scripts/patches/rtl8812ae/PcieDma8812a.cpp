@@ -213,6 +213,19 @@ void PcieDma8812a::rx_loop(
   }
   _logger->info("PcieDma8812a: RX loop exited ({} frames, {} bad lengths)",
                 taken, dropped);
+  if (taken)
+    return;
+  /* Nothing arrived: tell a deaf receiver (no good frames in the baseband
+   * counters, low half = good CRC) from a receive engine that is stuck. */
+  const auto reg = [this](uint16_t r) { return _t.mmio_read<uint32_t>(r); };
+  _logger->warn("PcieDma8812a: nothing received. CR={:08x} RCR={:08x} "
+                "RXPKT={:08x} PCIE={:08x} DESA={:08x} HISR={:08x} "
+                "TRXDMA={:08x} desc0={:08x}",
+                reg(REG_CR), reg(0x0608), reg(REG_RXPKT_NUM), reg(REG_PCIE_CTRL),
+                reg(REG_RX_DESA), reg(REG_HISR), reg(0x010C), rx_desc(0)[0]);
+  _logger->warn("PcieDma8812a: baseband frames CCK={:08x} OFDM={:08x} "
+                "HT={:08x} VHT={:08x}",
+                reg(0x0F04), reg(0x0F14), reg(0x0F10), reg(0x0F0C));
 }
 
 } /* namespace devourer */

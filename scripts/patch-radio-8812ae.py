@@ -11,8 +11,9 @@
 #   from Linux rtlwifi/rtl8821ae, with the USB-only writes left out;
 # - the EFUSE: another MAC-address offset and RFE fallback.
 #
-# Every HAL change is gated on !is_usb(), and only PCI id 8812 selects the new
-# plane. UNTESTED on a card so far.
+# Every HAL change but the delay fix is gated on !is_usb(), and only PCI id 8812
+# selects the new plane. Bring-up works on a card; receive and transmit are
+# not proven yet.
 #
 # Idempotent. Run after patch-radio-c821.py and before the RTL8851BU patches.
 # Exits non-zero when the source no longer matches.
@@ -329,6 +330,16 @@ bool HalModule::InitLLTTable8812A(uint8_t txpktbuf_bndy) {
                   unsigned(option));
     return;
   }
+'''),
+
+    # sleep_for(1us) lasts a whole 15 ms tick on Windows, and the BB and RF
+    # tables wait that long after every entry: 12 s of bring-up, measured.
+    (HAL, 'delay include', '''#include "PhyTableLoader.h"
+''', '''#include "PhyTableLoader.h"
+#include "PreciseDelay.h"
+'''),
+    (HAL, 'table delays', '''  std::this_thread::sleep_for(std::chrono::microseconds(us));
+''', '''  devourer::precise_delay_us(us);
 '''),
 
     (FIRMWARE, '32-bit firmware writes', '''  blockSize_p1 = MAX_REG_BOLCK_SIZE;
