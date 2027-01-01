@@ -15,12 +15,15 @@ jobs:
       - name: Build the radio and run its offline tests
         shell: pwsh
         run: .\scripts\build-radio-rtl.ps1
-      - name: Build the listen-only tool
+      - name: Build the send and listen tools
         shell: pwsh
         run: |
           . .\scripts\toolchain.ps1
+          $radio = (Get-ChildItem third_party -Recurse -Filter awdl_sniff.cpp | Select-Object -First 1).Directory.FullName
+          Copy-Item kit-src\probe_test.cpp $radio
+          Add-Content $radio\CMakeLists.txt 'winawdl_radio_program(probe_test probe_test.cpp)', 'target_include_directories(probe_test PRIVATE "${WINAWDL_ROOT}/upstream/devourer/examples/common")', 'target_compile_definitions(probe_test PRIVATE NOMINMAX)'
           $tools = Initialize-Toolchain
-          & $tools.CMake --build build\rtlradio --target awdl_sniff
+          & $tools.CMake --build build\rtlradio --target awdl_sniff probe_test
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Package the driver
         shell: pwsh
@@ -28,7 +31,7 @@ jobs:
           .\scripts\package-driver.ps1
           New-Item -ItemType Directory kit, kit\driver | Out-Null
           Copy-Item driver\regproxy\build\package\* kit\driver
-          Copy-Item build\rtlradio\awdl_sniff.exe, build\rtlradio\winawdl_radio.exe kit
+          Copy-Item build\rtlradio\awdl_sniff.exe, build\rtlradio\probe_test.exe, build\rtlradio\winawdl_radio.exe kit
           Get-ChildItem kit -Recurse -File | Get-FileHash | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" }
       - uses: actions/upload-artifact@v4
         with:
