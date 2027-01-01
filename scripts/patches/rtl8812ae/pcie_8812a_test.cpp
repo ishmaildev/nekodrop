@@ -82,9 +82,24 @@ void check_queues() {
          "TIDs map to their access category");
 }
 
+void check_slices() {
+  constexpr uint8_t lowest[] = {36, 52, 100, 116, 132, 149, 165};
+  constexpr uint8_t sc20[] = {4, 2, 1, 3}; /* lowest, lower, upper, upperst */
+  bool ok = true;
+  for (const uint8_t first : lowest)
+    for (uint8_t i = 0; i < 4; i++) {
+      const uint8_t ch = static_cast<uint8_t>(first + 4 * i);
+      ok = ok && data_sc_in_80(ch, false) == sc20[i] &&
+           data_sc_in_80(ch, true) == (i < 2 ? 10 : 9) &&
+           primary_in_40(ch) == (i % 2 ? 2 : 1);
+    }
+  expect(ok, "each 5 GHz channel names its slice of the 80 MHz block");
+}
+
 } // namespace
 
 int main() {
+  check_slices();
   check_tx();
   check_rx();
   check_queues();

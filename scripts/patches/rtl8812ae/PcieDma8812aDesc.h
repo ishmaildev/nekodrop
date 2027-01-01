@@ -26,6 +26,21 @@ constexpr uint32_t kRxLengthMask = 0x3FFF;
 
 using Words = volatile uint32_t *; /* x86: little-endian, DMA-coherent */
 
+/* Which 20 MHz slice of its 80 MHz block a 5 GHz channel is, 0 = lowest. */
+inline uint8_t slice_of_80(uint8_t channel) {
+  return ((channel - (channel >= 149 ? 149 : 36)) / 4) & 3;
+}
+/* Its half of the 40 MHz pair: 1 = lower, 2 = upper (HAL_PRIME_CHNL_OFFSET_*) */
+inline uint8_t primary_in_40(uint8_t channel) {
+  return slice_of_80(channel) & 1 ? 2 : 1;
+}
+/* VHT_DATA_SC_* for a frame narrower than the 80 MHz block it is sent in. */
+inline uint8_t data_sc_in_80(uint8_t channel, bool is_40) {
+  constexpr uint8_t sc20[] = {4, 2, 1, 3};
+  const uint8_t slice = slice_of_80(channel);
+  return is_40 ? (slice < 2 ? 10 : 9) : sc20[slice];
+}
+
 inline bool chip_owns(const volatile uint32_t *d) { return (d[0] & kOwn) != 0; }
 
 /* An idle slot. The chip may look ahead, so the link is valid from the start. */

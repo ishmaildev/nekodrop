@@ -13,8 +13,8 @@
 #
 # Every HAL change but the delay fix is gated on !is_usb(), and only PCI id 8812
 # selects the new plane. Bring-up, receive and low-rate transmit (probe
-# requests answered on channels 1, 44 and 149) work on a card, and a small
-# AirDrop from an iPhone arrived. Large files and sending are not tested yet.
+# requests answered on channels 1, 44 and 149) work on a card, and
+# photos up to 2.4 MB arrived from an iPhone, slowly. Sending files is untested.
 #
 # Idempotent. Run after patch-radio-c821.py and before the RTL8851BU patches.
 # Exits non-zero when the source no longer matches.
@@ -36,6 +36,8 @@ CMAKE = dev / 'CMakeLists.txt'
 TRANSPORT = dev / 'src' / 'PcieTransport.cpp'
 DRIVER = dev / 'src' / 'WiFiDriver.cpp'
 HAL = dev / 'src' / 'jaguar1' / 'HalModule.cpp'
+BW = dev / 'src' / 'jaguar1' / 'RadioManagementModule.cpp'
+DEVICE = dev / 'src' / 'jaguar1' / 'RtlJaguarDevice.cpp'
 HAL_H = dev / 'src' / 'jaguar1' / 'HalModule.h'
 EEPROM = dev / 'src' / 'jaguar1' / 'EepromManager.cpp'
 FIRMWARE = dev / 'src' / 'jaguar1' / 'FirmwareManager.cpp'
@@ -364,6 +366,32 @@ bool HalModule::InitLLTTable8812A(uint8_t txpktbuf_bndy) {
 
   blockSize_p1 = MAX_REG_BOLCK_SIZE;
 
+'''),
+
+    # The radio asks for 80 MHz without saying which 20 MHz slice is primary,
+    # so the card was not told where its ACKs and narrower frames belong.
+    (BW, 'slice include', '''#include "InitTimer.h"
+#include "registry_priv.h"
+''', '''#include "InitTimer.h"
+#include "PcieDma8812aDesc.h"
+#include "registry_priv.h"
+'''),
+    (BW, 'primary slice', '''  center_ch = rtw_get_center_ch(channel, bwmode, channel_offset);
+  if (bwmode == ChannelWidth_t::CHANNEL_WIDTH_80) {
+''', '''  center_ch = rtw_get_center_ch(channel, bwmode, channel_offset);
+  if (!_device.is_usb() && bwmode == ChannelWidth_t::CHANNEL_WIDTH_80)
+    channel_offset = devourer::pcie_8812a::primary_in_40(channel);
+  if (bwmode == ChannelWidth_t::CHANNEL_WIDTH_80) {
+'''),
+    (DEVICE, 'slice include', '''#include "NoiseFloorMath.h" /* active''', '''#include "PcieDma8812aDesc.h"
+#include "NoiseFloorMath.h" /* active'''),
+    (DEVICE, 'slice of a sent frame', '''  SET_TX_DESC_DATA_BW_8812(usb_frame, BWSettingOfDesc);
+''', '''  SET_TX_DESC_DATA_BW_8812(usb_frame, BWSettingOfDesc);
+  if (!_device.is_usb() && _channel.ChannelWidth == CHANNEL_WIDTH_80 &&
+      BWSettingOfDesc != 2) /* Linux rtl8821ae_sc_mapping */
+    SET_TX_DESC_DATA_SC_8812(usb_frame, devourer::pcie_8812a::data_sc_in_80(
+                                            _channel.Channel,
+                                            BWSettingOfDesc == 1));
 '''),
 ]
 
