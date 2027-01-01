@@ -182,6 +182,7 @@ Utilise la carte Wi-Fi PCIe / CNVi intégrée de votre PC portable ou fixe — a
 | **Realtek** | `devourer` | RTL8852BE · B85B<br><sub>10EC:B85B</sub> | À la demande | <img src="../badges/tier-bronze.png" alt="Bronze" height="24"> |
 | **Realtek** | `devourer` | RTL8822CE<br><sub>10EC:C822</sub> | À la demande | <img src="../badges/tier-silver.png" alt="Silver" height="24"> |
 | **Realtek** | `devourer` | RTL8821CE<br><sub>10EC:C821</sub> | À la demande | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>[#565](https://github.com/zheznanohana/nekodrop/issues/565)</sub> |
+| **Realtek** | `devourer` | RTL8812AE<br><sub>10EC:8812</sub> | À la demande 🧪 | <img src="../badges/tier-bronze.png" alt="Bronze" height="24"> |
 | **Realtek** | `devourer` | RTL8832CU / RTL8852CU · USB<br><sub>2357:0150</sub> | À la demande · USB | <img src="../badges/tier-gold.png" alt="Gold" height="24"><br><sub>[#531](https://github.com/zheznanohana/nekodrop/issues/531)</sub> |
 | **Realtek** | `devourer` | MSI GUAXE54 · RTL8852CU · USB<br><sub>0DB0:991D</sub> | À la demande · USB | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>[#840](https://github.com/zheznanohana/nekodrop/issues/840)</sub> |
 | **Realtek** | `devourer` | RTL8821CU · USB<br><sub>0BDA:C820 · MI_02</sub> | À la demande · USB | <img src="../badges/tier-silver.png" alt="Silver" height="24"><br><sub>[#525](https://github.com/zheznanohana/nekodrop/issues/525) [#599](https://github.com/zheznanohana/nekodrop/issues/599)</sub> |

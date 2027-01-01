@@ -136,5 +136,14 @@
   [
     "PCI\\VEN_0DB0&DEV_991D",
     "research"
+  ],
+  [
+    "PCI\\VEN_10EC&DEV_8812&SUBSYS_820310EC&REV_01",
+    "listed",
+    "Realtek RTL8812AE (experimental)"
+  ],
+  [
+    "USB\\VID_0BDA&PID_8812",
+    "research"
   ]
 ]

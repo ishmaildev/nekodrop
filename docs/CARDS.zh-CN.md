@@ -37,6 +37,7 @@ nekodrop 通过模块化底层驱动后端（`CardCatalog` + `radio_backend.h`�
 | **Realtek RTL8852BE** | `10EC:B852` `B85B` | 内嵌固件（`devourer`，仅按需接管） | 🧪 实验性，已内置；一台 `10EC:B852` 电脑与 iPhone 双向隔空投送已实测：收约 32 MB/s，发 36–40 MB/s |
 | **Realtek RTL8822CE** | `10EC:C822` | 内嵌固件（`devourer`，仅按需接管） | 🧪 实验性，已内置；一台电脑与 iPhone 双向隔空投送已实测，还没有帧聚合（[#462](../../../pull/462)） |
 | **Realtek RTL8821CE** | `10EC:C821` | 内置（`devourer`，仅按需） | 白银 · Mac 双向已验证，3.5.0 正式版复测通过。 [#565](../../../issues/565) |
+| **Realtek RTL8812AE** | `10EC:8812` | 内置（`devourer`，仅按需） | 🧪 实验性，已内置；尚未实机测试 |
 | **Realtek RTL8922AE** | `10EC:8922` | linux-firmware（`rtw89radio`，仅按需接管） | 🧪 实验性，已与 iPhone 真机双向验证。见 [硬件与测速记录](RTL8922AE.md)。 |
 | **Realtek RTL8832CU**（USB） | `2357:0150`（USB ID） | 内嵌固件（`devourer`，`nekodrop-radio-rtl.exe --usb 2357:0150`，WinUSB 接管，仅按需） | 黄金 · TP-Link，200 MB 双向实测。 [#531](../../../issues/531) |
 | **MediaTek MT7902** | `14C3:7902` | linux-firmware `WIFI_RAM_CODE_MT7902_1`（移植自 `mt76`，同时连 Wi-Fi（仅 5 GHz）与按需接管） | ✅ 已内置；双向 AirDrop（接收约 15 MB/s，发送约 5 MB/s）与同时连 Wi-Fi 均已真机实测（[#34](../../../pull/34)、[#47](../../../pull/47)） |

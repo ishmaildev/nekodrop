@@ -522,6 +522,8 @@ pub fn supported_options(profile: &AdapterProfile) -> RadioOptions {
             }
             opts
         }
+        // RTL8812AE is Wi-Fi 5: awdld must not offer phones HE80 for it.
+        ChipKind::Rtl8852 if profile.device_id == "8812" => RadioOptions::NONE,
         ChipKind::Rtl8852 | ChipKind::Rtl8852Usb | ChipKind::Rtw89 => {
             RadioOptions::HIGH_THROUGHPUT
         }
@@ -1598,6 +1600,12 @@ mod tests {
         );
         assert_eq!(rtl8851_80.awdl_he80_override, None);
 
+        // RTL8812AE starts like the 8852 and never announces HE80, whatever is asked.
+        let rtl8812 = match_active(r"PCI\VEN_10EC&DEV_8812&SUBSYS_820310EC").unwrap();
+        assert_eq!(supported_options(&rtl8812), RadioOptions::NONE);
+        let launch = plan(rtl8812, 149, "", None, false, false, false, false, true, false);
+        assert_eq!(launch.args, ["149", "--width", "80"]);
+        assert_eq!(launch.awdl_he80_override, Some(false));
         // RTL8821CU: 40 MHz HT MCS7/40 on 5 GHz; 2.4 GHz keeps 20 MHz and the default rate.
         let rtl8821 = match_active(r"USB\VID_0BDA&PID_C820&MI_02\7&1D92DF5B&0&0002").unwrap();
         assert_eq!(supported_options(&rtl8821), RadioOptions::HIGH_THROUGHPUT);

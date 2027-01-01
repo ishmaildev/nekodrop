@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Continue'
 # driver/regproxy/winawdl_regproxy.inf, driver/winusb/nekodrop_winusb.inf,
 # installer/report.ps1 and install.ps1.
 $SupportedIntelIds = @('43F0', 'A0F0', '02F0', '06F0', '34F0', '3DF0', '4DF0', '2723', '2725', '7A70', '7AF0', '51F0', '51F1', '54F0', '7F70', '7740', 'A840', '7E40', 'E440')
-$KnownCatalogIds = @($SupportedIntelIds | ForEach-Object { "8086:$_" }) + @('8086:272B', '8086:A370', '8086:2526', '8086:24FD', '10EC:C852', '10EC:C821', '10EC:B852', '10EC:B85B', '10EC:8922', '10EC:892B', '14C3:7902', '14C3:7920', '14C3:7961', '14C3:0608', '14C3:7922', '0B48:7922', '14C3:0616', '14C3:7925', '14C3:0717', '14C3:7927', '14C3:6639', '14C3:0738', '17CB:1107')
+$KnownCatalogIds = @($SupportedIntelIds | ForEach-Object { "8086:$_" }) + @('8086:272B', '8086:A370', '8086:2526', '8086:24FD', '10EC:C852', '10EC:C821', '10EC:8812', '10EC:B852', '10EC:B85B', '10EC:8922', '10EC:892B', '14C3:7902', '14C3:7920', '14C3:7961', '14C3:0608', '14C3:7922', '0B48:7922', '14C3:0616', '14C3:7925', '14C3:0717', '14C3:7927', '14C3:6639', '14C3:0738', '17CB:1107')
 # The USB adapters the radio drives over WinUSB ('vendor:device'), kept in step
 # with driver/winusb/nekodrop_winusb.inf and the installer/report tables.
 $KnownUsbCatalogIds = @('A69C:88DE', '0DB0:991D', '2357:0150', '0BDA:C820', '0BDA:B851', '0BDA:C811')
@@ -51,7 +51,7 @@ $ProxyServices = @('WUDFRd', 'nekodrop-wlan', 'WinUSB')
 $ProxyProvider = 'winairdrop project'
 $VendorProfiles = @{
   '8086' = @{ Name = 'Intel';            ProviderPatterns = @('Intel', 'Killer', 'Rivet Networks'); DownloadHint = 'intel.com or Windows Update' }
-  '10EC' = @{ Name = 'Realtek';          ProviderPatterns = @('Realtek');                           DownloadHint = 'your PC maker or Windows Update' }
+  '10EC' = @{ Name = 'Realtek';          ProviderPatterns = @('Realtek', 'TP-Link');                DownloadHint = 'your PC maker or Windows Update' }
   '14C3' = @{ Name = 'MediaTek';         ProviderPatterns = @('MediaTek', 'AMD');                   DownloadHint = 'your PC maker or Windows Update' }
   '0B48' = @{ Name = 'MediaTek';         ProviderPatterns = @('MediaTek', 'AMD');                   DownloadHint = 'your PC maker or Windows Update' }
   '17CB' = @{ Name = 'Qualcomm';         ProviderPatterns = @('Qualcomm');                          DownloadHint = 'your PC maker or Windows Update' }
@@ -812,6 +812,11 @@ if ($SelfTest) {
   if ($missingPick) { $fail += 'unreadable Win11 INF selected without hardware ID evidence' }
   $win11Pick = Select-VendorInfPackage @() $win11Store '0BDA' 'C:\Windows' { param($p) $win11Files.ContainsKey($p) } { param($p) $win11Files[$p] } -HardwareId 'USB\VID_0BDA&PID_C820&MI_02'
   if ($win11Pick -ne 'C:\Windows\INF\oem61.inf') { $fail += "Windows 11 XML store picked wrong INF (Ethernet over Wi-Fi): got '$win11Pick'" }
+
+  # The RTL8812AE is mostly sold as TP-Link, and its driver package names TP-Link.
+  $tpFiles = @{ 'C:\Windows\INF\oem70.inf' = '[TPLINK.NTamd64] %Desc%=Install,PCI\VEN_10EC&DEV_8812&SUBSYS_820310EC' }
+  $tpPick = Select-VendorInfPackage @() @((Drv 'oem70.inf' 'netrtwlane.inf' 'TP-Link Technologies Co., Ltd.' 'Net' '04/01/2024 2024.0.4.308')) '10EC' 'C:\Windows' { param($p) $tpFiles.ContainsKey($p) } { param($p) $tpFiles[$p] } -HardwareId 'PCI\VEN_10EC&DEV_8812'
+  if ($tpPick -ne 'C:\Windows\INF\oem70.inf') { $fail += "RTL8812AE restore missed the TP-Link driver: got '$tpPick'" }
 
   # 9. Board-restricted WCN7850 (17CB:1107): unverified board isolation,
   #    legacy proxy recovery, dual identical adapters, and missing-target fail-closed.

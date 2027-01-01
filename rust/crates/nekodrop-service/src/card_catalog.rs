@@ -22,6 +22,8 @@ pub const USB_PROXY_SERVICE: &str = "WinUSB";
 const INTEL_PROVIDERS: &[&str] = &["Intel", "Killer", "Rivet Networks"];
 const REALTEK_PROVIDERS: &[&str] = &["Realtek"];
 const TPLINK_USB_PROVIDERS: &[&str] = &["Realtek", "TP-Link"];
+/// RTL8812AE cards are mostly sold as TP-Link, whose driver names TP-Link.
+const RTL8812_PROVIDERS: &[&str] = &["Realtek", "TP-Link", "Microsoft"];
 const MEDIATEK_PROVIDERS: &[&str] = &["MediaTek"];
 const MTK_RADIO_PROVIDERS: &[&str] = &["MediaTek", "AMD"];
 const QUALCOMM_PROVIDERS: &[&str] = &["Qualcomm"];
@@ -181,6 +183,11 @@ impl AdapterCapabilities {
         supports_aggregate: false,
         min_bar_bytes: 0x10000,
         station_on_24ghz: true,
+    };
+    /// RTL8812AE (PCIe, Jaguar1): 16 KiB BAR2, on demand only.
+    pub const RTL8812: Self = Self {
+        min_bar_bytes: 0x4000,
+        ..Self::RTL8852
     };
     /// RTL8821CE (PCIe, Jaguar2 C8821C): 64 KiB BAR2, on demand only, no HE80 and 1T1R.
     pub const RTL8821: Self = Self {
@@ -715,7 +722,7 @@ pub fn builtin_profiles() -> Vec<AdapterProfile> {
             INTEL_PROVIDERS,
             None,
         ),
-        // Realtek RTL8852CE / RTL8822CE / RTL8821CE / RTL8852BE (5)
+        // Realtek RTL8852CE / RTL8822CE / RTL8821CE / RTL8812AE / RTL8852BE (6)
         pcie(
             "10EC",
             "C852",
@@ -748,6 +755,18 @@ pub fn builtin_profiles() -> Vec<AdapterProfile> {
             ChipKind::Rtl8821,
             AdapterCapabilities::RTL8821,
             &["Realtek", "Microsoft"],
+            None,
+        ),
+        // RTL8812AE (10EC:8812): Jaguar1 2T2R 802.11ac on its own descriptor-ring
+        // plane (scripts/patch-radio-8812ae.py). Started like the 8852.
+        pcie(
+            "10EC",
+            "8812",
+            "Realtek",
+            "RTL8812AE (experimental)",
+            ChipKind::Rtl8852,
+            AdapterCapabilities::RTL8812,
+            RTL8812_PROVIDERS,
             None,
         ),
         pcie(
@@ -1537,6 +1556,24 @@ mod tests {
     }
 
     #[test]
+    fn rtl8812ae_is_an_active_on_demand_profile() {
+        let id = r"PCI\VEN_10EC&DEV_8812&SUBSYS_820310EC&REV_01\4&1";
+        let p = match_active(id).expect("10EC:8812 must be active");
+        assert_eq!(p.hardware_id(), r"PCI\VEN_10EC&DEV_8812");
+        assert_eq!(p.family_name, "RTL8812AE (experimental)");
+        assert_eq!(p.chip, ChipKind::Rtl8852);
+        assert!(!p.capabilities.supports_concurrent_wifi);
+        // The card's BAR is exactly this long.
+        assert_eq!(p.capabilities.min_bar_bytes, 0x4000);
+        assert!(is_vendor_provider_match(&p, "TP-Link Technologies Co., Ltd."));
+        assert!(is_vendor_provider_match(&p, "Realtek Semiconductor Corp."));
+        assert!(is_vendor_provider_match(&p, "Microsoft"));
+        assert!(!is_vendor_provider_match(&p, "winairdrop project"));
+        assert!(match_active(r"PCI\VEN_10EC&DEV_88120").is_none());
+        assert!(match_active(r"USB\VID_0BDA&PID_8812").is_none());
+    }
+
+    #[test]
     fn iwm_profiles_use_family_specific_modes() {
         let id = r"PCI\VEN_8086&DEV_A370&SUBSYS_00348086&REV_10\3&11583659&0&A3";
         let p = match_active(id).expect("8086:A370 must be active");
@@ -1574,9 +1611,9 @@ mod tests {
     }
 
     #[test]
-    fn catalog_has_49_active_unique_valid_profiles() {
+    fn catalog_has_50_active_unique_valid_profiles() {
         let profiles = builtin_profiles();
-        assert_eq!(profiles.len(), 49);
+        assert_eq!(profiles.len(), 50);
         assert!(profiles.iter().all(|p| p.active));
 
         let mut seen = HashSet::new();

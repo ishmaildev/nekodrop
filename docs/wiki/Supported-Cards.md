@@ -54,6 +54,7 @@ TX / RX：竞速榜同时模式 AirDrop 累计均速各方向最高值，非峰�
 | Realtek RTL8852BE · B85B | 10EC:B85B | 按需 | Bronze | 已内置，需独立验证 B85B。  |
 | Realtek RTL8822CE | 10EC:C822 | 按需 | Silver | 单机双向，仍需更多样本。  |
 | Realtek RTL8821CE | 10EC:C821 | 按需 | Silver | Mac 双向已验证，3.5.0 正式版复测通过。 [#565](https://github.com/zheznanohana/nekodrop/issues/565) |
+| Realtek RTL8812AE | 10EC:8812 | 按需 🧪 | Bronze | 后端已接入，尚未在实机上验证启动、双向传输或还卡。  |
 | Realtek RTL8832CU / RTL8852CU · USB | 2357:0150 | 按需 · USB | Gold | TP-Link，200 MB 双向实测。 [#531](https://github.com/zheznanohana/nekodrop/issues/531) |
 | Realtek MSI GUAXE54 · RTL8852CU · USB | 0DB0:991D | 按需 · USB | Silver | 实验性，仅按需。修改版 3.8.2 在信道 6 双向实测。信道 149 发现不稳定，另一次测试成功接收并自动归还网卡。 [#840](https://github.com/zheznanohana/nekodrop/issues/840) |
 | Realtek RTL8821CU · USB | 0BDA:C820 · MI_02 | 按需 · USB | Silver | 仅 MI_02；须禁用内置 MI_00 蓝牙，并搭配支持 BLE 外设角色的外置蓝牙。 [#525](https://github.com/zheznanohana/nekodrop/issues/525) [#599](https://github.com/zheznanohana/nekodrop/issues/599) |
