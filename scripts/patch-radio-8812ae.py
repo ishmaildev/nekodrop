@@ -12,8 +12,9 @@
 # - the EFUSE: another MAC-address offset and RFE fallback.
 #
 # Every HAL change but the delay fix is gated on !is_usb(), and only PCI id 8812
-# selects the new plane. Bring-up works on a card; receive and transmit are
-# not proven yet.
+# selects the new plane. Bring-up, receive and low-rate transmit (probe
+# requests answered on channels 1, 44 and 149) work on a card; AirDrop is not
+# tested yet.
 #
 # Idempotent. Run after patch-radio-c821.py and before the RTL8851BU patches.
 # Exits non-zero when the source no longer matches.
