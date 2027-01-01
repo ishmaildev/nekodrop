@@ -3,8 +3,10 @@
  * Expected bits come from Linux rtlwifi/rtl8821ae/trx.h. */
 #include <cstdio>
 #include <cstring>
+#include <vector>
 
 #include "PcieDma8812aDesc.h"
+#include "PeerSlots.h"
 
 namespace {
 
@@ -96,10 +98,65 @@ void check_slices() {
   expect(ok, "each 5 GHz channel names its slice of the 80 MHz block");
 }
 
+/* A phone's timing frame: `left_tu` until the next slot, its window count. */
+std::vector<uint8_t> timing(uint8_t from, uint8_t left_tu, uint16_t window) {
+  std::vector<uint8_t> f(40, 0);
+  const uint8_t awdl[] = {0x7f, 0x00, 0x17, 0xf2, 0x08};
+  f[0] = 0xd0;
+  std::memset(&f[10], from, 6);
+  std::memcpy(&f[24], awdl, 5);
+  const size_t sync = f.size();
+  f.resize(sync + 3 + 33);
+  f[sync] = 4;
+  f[sync + 1] = 33;
+  f[sync + 4] = left_tu;
+  f[sync + 32] = static_cast<uint8_t>(window);
+  f[sync + 33] = static_cast<uint8_t>(window >> 8);
+  const uint8_t channels[16] = {44, 44, 44, 44, 48, 48, 48, 48,
+                                6,  44, 0,  149, 48, 48, 48, 48};
+  const uint8_t list[] = {18, 38, 0, 15, 3, 0, 3, 0, 0};
+  f.insert(f.end(), list, list + sizeof(list));
+  for (const uint8_t ch : channels) {
+    f.push_back(ch);
+    f.push_back(128);
+  }
+  return f;
+}
+
+void check_turns() {
+  constexpr int64_t slot = PeerSlots::kSlotUs, t = 1'000'000'000;
+  PeerSlots slots;
+  const uint8_t phone[6] = {4, 4, 4, 4, 4, 4};
+  slots.heard(timing(4, 40, 4 * 19), t);
+  expect(slots.channel(t, 44) == 44, "a phone that sends nothing is not followed");
+  slots.sends_to_us(phone);
+  /* 24 TU into slot 19, which is slot 3 of the third round */
+  slots.heard(timing(4, 40, 4 * 19), t);
+  slots.heard(timing(9, 64, 4 * 4), t);
+  const int64_t next = t + 40 * 1024;
+  expect(slots.channel(t, 44) == 44 && slots.channel(next - 1, 44) == 44 &&
+             slots.channel(next, 44) == 48 &&
+             slots.channel(next + 4 * slot - 1, 44) == 48,
+         "the turn to 48 starts and ends with its slots");
+  expect(slots.channel(next + 4 * slot, 44) == 44 &&
+             slots.channel(next + 6 * slot, 44) == 44 &&
+             slots.channel(next + 7 * slot, 44) == 44,
+         "2.4 GHz, idle and far slots stay on the tuned channel");
+  expect(slots.channel(next, 149) == 149, "44 and 48 are not in the block of 149");
+  expect(slots.channel(t + PeerSlots::kStaleUs, 44) == 44,
+         "a phone that went quiet is not followed");
+  auto cut = timing(4, 40, 0);
+  cut.resize(cut.size() - 1);
+  slots.heard(cut, t + 1);
+  slots.heard(timing(4, 65, 0), t + 1);
+  expect(slots.channel(next, 44) == 48, "damaged timing frames are ignored");
+}
+
 } // namespace
 
 int main() {
   check_slices();
+  check_turns();
   check_tx();
   check_rx();
   check_queues();
