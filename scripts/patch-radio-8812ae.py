@@ -13,8 +13,8 @@
 #
 # Every HAL change but the delay fix is gated on !is_usb(), and only PCI id 8812
 # selects the new plane. Bring-up, receive and low-rate transmit (probe
-# requests answered on channels 1, 44 and 149) work on a card; AirDrop is not
-# tested yet.
+# requests answered on channels 1, 44 and 149) work on a card, and a small
+# AirDrop from an iPhone arrived. Large files and sending are not tested yet.
 #
 # Idempotent. Run after patch-radio-c821.py and before the RTL8851BU patches.
 # Exits non-zero when the source no longer matches.
@@ -236,6 +236,11 @@ bool HalModule::InitLLTTable8812A(uint8_t txpktbuf_bndy) {
   /* Linux rtl8821ae_hw_init, for boards with these front ends. */
   if (pcie && (_eepromManager->rfe_type == 1 || _eepromManager->rfe_type == 5))
     _device.phy_set_bb_reg(0x900, 0x00000303, 0x0302);
+  /* When the MAC answers a frame (ACK, CTS, block ack). The MAC table leaves
+   * 0x0e; Linux and the vendor driver both set 0x0a once they join a network,
+   * which monitor mode never does. A late ACK makes the sender repeat. */
+  if (pcie)
+    _device.rtw_write8(REG_RESP_SIFS_OFDM + 1, 0x0a);
 '''),
     (HAL, 'pause DMA before teardown', '''  /* Halt the MAC engines before pulling power out from under them, so the
 ''', '''  if (!_device.is_usb())
